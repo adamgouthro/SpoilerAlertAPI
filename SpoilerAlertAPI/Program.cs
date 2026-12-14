@@ -3,10 +3,19 @@ using System.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
-
 builder.Services.AddScoped<IDbConnection>(sp => new SqlConnection(builder.Configuration
       .GetConnectionString("MoviesAdminContext")));
 
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(name: "CorsPolicy", builder =>
+    {
+        builder.AllowAnyOrigin()
+        .AllowAnyHeader()
+        .AllowAnyMethod();
+    });
+});
 
 // Add services to the container.
 
@@ -23,6 +32,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseCors("CorsPolicy");
 
 app.UseAuthorization();
 

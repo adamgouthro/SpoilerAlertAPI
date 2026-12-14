@@ -15,13 +15,14 @@ namespace SpoilerAlertAPI.Controllers
         private readonly IDbConnection _db;
 
         // Constructor
-        public SpoilerAlertController(IDbConnection db) { 
+        public SpoilerAlertController(IDbConnection db)
+        {
             // Initialize
             _db = db;
 
         }
 
-        [HttpGet]   
+        [HttpGet]
         public async Task<ActionResult<IEnumerable<SpoilerAlert>>> GetAllMovies()
         {
 
@@ -31,7 +32,6 @@ namespace SpoilerAlertAPI.Controllers
                 "INNER JOIN AudienceRating r ON m.AudienceRatingId = r.Id " +
                 "INNER JOIN Director d ON m.DirectorId = d.Id";
 
-             
 
             var movies = await _db.QueryAsync<SpoilerAlert, Genre, AudienceRating, Director, SpoilerAlert>(sql,
                 (movie, genre, rating, director) =>
@@ -42,8 +42,8 @@ namespace SpoilerAlertAPI.Controllers
                     return movie;
                 },
                 splitOn: "Id");
-            
-                return Ok(movies);
+
+            return Ok(movies);
         }
 
         [HttpGet("{id:int}")]
@@ -55,7 +55,7 @@ namespace SpoilerAlertAPI.Controllers
                 "INNER JOIN AudienceRating r ON m.AudienceRatingId = r.Id " +
                 "INNER JOIN Director d ON m.DirectorId = d.Id " +
                 "LEFT OUTER JOIN CriticReview cr ON m.Id = cr.MovieId AND cr.IsPublished = 1" +
-                "LEFT OUTER JOIN UserSnapshot u ON cr.CreatedBy = u.UserId "+
+                "LEFT OUTER JOIN UserSnapshot u ON cr.CreatedBy = u.UserId " +
                 "WHERE m.Id = @Id";
 
             SpoilerAlert? movie = null;
@@ -72,7 +72,7 @@ namespace SpoilerAlertAPI.Controllers
                         movie.CriticReview = new List<CriticReview>();
                     }
 
-                    if(cr != null)
+                    if (cr != null)
                     {
                         cr.UserSnapshot = u;
                         movie.CriticReview.Add(cr);
